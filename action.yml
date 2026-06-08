@@ -1,0 +1,34 @@
+name: 'RepoGuard Health Check'
+description: 'Audit repository health and get actionable improvement suggestions'
+author: 'SyntaxHQ'
+
+inputs:
+  repo:
+    description: 'Repository to audit (owner/repo)'
+    required: false
+    default: ${{ github.repository }}
+  fail-below:
+    description: 'Fail if health score is below this threshold'
+    required: false
+    default: '0'
+  token:
+    description: 'GitHub token'
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: pip install repoguard
+      shell: bash
+    - run: repoguard ${{ inputs.repo }} --fail-below ${{ inputs.fail-below }}
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+
+branding:
+  icon: 'shield'
+  color: 'green'
